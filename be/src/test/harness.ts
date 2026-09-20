@@ -10,6 +10,9 @@ export async function startTestApp(overrides: Record<string, string> = {}) {
   const env = loadEnv({
     MONGO_URL: process.env.TEST_MONGO_URL ?? 'mongodb://localhost:27018',
     MONGO_DB: `test_${randomUUID().replaceAll('-', '')}`,
+    JWT_SECRET: 'test-only-secret-that-is-long-enough-1234',
+    AUTH_RATE_LIMIT: '1000',
+    WRITE_RATE_LIMIT: '1000',
     LOG_LEVEL: 'silent',
     NODE_ENV: 'test',
     ...overrides,
@@ -32,3 +35,14 @@ export async function startTestApp(overrides: Record<string, string> = {}) {
 }
 
 export type TestApp = Awaited<ReturnType<typeof startTestApp>>;
+
+export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+export async function signUp(app: TestApp, name: string) {
+  const response = await app.graphql(
+    `mutation ($input: RegisterInput!) { register(input: $input) { accessToken account { user { id } } } }`,
+    { input: { email: `${name}@example.test`, password: 'password123', displayName: `Demo ${name}` } },
+  );
+  const { accessToken, account } = response.body.data.register;
+  return { id: account.user.id as string, headers: bearer(accessToken as string), cookies: response.headers['set-cookie'] };
+}
