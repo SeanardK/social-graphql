@@ -4,6 +4,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Db } from 'mongodb';
 import type { Logger } from 'pino';
+import { readViewerId } from './shared/auth/accessToken.js';
 import { healthRouter } from './features/health/route.js';
 import type { Env } from './shared/config/env.js';
 import type { RequestContext } from './shared/graphql/context.js';
@@ -12,6 +13,7 @@ import { createFormatError } from './shared/graphql/formatError.js';
 import { resolvers, typeDefs } from './shared/graphql/modules.js';
 import { errorHandler } from './shared/http/errorHandler.js';
 import { requestLog } from './shared/http/requestLog.js';
+import { createRateLimiter } from './shared/rateLimit/rateLimit.js';
 
 export interface AppDependencies {
   env: Env;
@@ -37,6 +39,11 @@ export async function createApp({ env, db, logger }: AppDependencies): Promise<A
   });
   await apollo.start();
 
+  const limiters = {
+    auth: createRateLimiter(env.AUTH_RATE_LIMIT),
+    write: createRateLimiter(env.WRITE_RATE_LIMIT),
+  };
+
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
@@ -46,7 +53,16 @@ export async function createApp({ env, db, logger }: AppDependencies): Promise<A
   app.use(
     '/graphql',
     express.json({ limit: '20kb' }),
-    expressMiddleware(apollo, { context: async (): Promise<RequestContext> => ({ db }) }),
+    expressMiddleware(apollo, {
+      context: async ({ req, res }): Promise<RequestContext> => ({
+        db,
+        env,
+        limiters,
+        request: req,
+        response: res,
+        viewerId: await readViewerId(req.headers.authorization, env.JWT_SECRET),
+      }),
+    }),
   );
   app.use(errorHandler(logger));
 
