@@ -12,6 +12,10 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'needs at least 32 characters'),
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
   WRITE_RATE_LIMIT: z.coerce.number().int().positive().default(30),
+  COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
   RUN_MIGRATIONS: flag,
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
