@@ -5,6 +5,7 @@ import type { RateLimiter } from '../rateLimit/rateLimit.js';
 
 export interface Limiters {
   auth: RateLimiter;
+  refresh: RateLimiter;
   write: RateLimiter;
 }
 

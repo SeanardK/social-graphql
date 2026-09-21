@@ -41,6 +41,7 @@ export async function createApp({ env, db, logger }: AppDependencies): Promise<A
 
   const limiters = {
     auth: createRateLimiter(env.AUTH_RATE_LIMIT),
+    refresh: createRateLimiter(env.AUTH_RATE_LIMIT * 3),
     write: createRateLimiter(env.WRITE_RATE_LIMIT),
   };
 
