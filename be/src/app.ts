@@ -10,6 +10,7 @@ import type { Env } from './shared/config/env.js';
 import type { RequestContext } from './shared/graphql/context.js';
 import { depthLimit } from './shared/graphql/depthLimit.js';
 import { createFormatError } from './shared/graphql/formatError.js';
+import { createLoaders } from './shared/graphql/loaders.js';
 import { resolvers, typeDefs } from './shared/graphql/modules.js';
 import { errorHandler } from './shared/http/errorHandler.js';
 import { requestLog } from './shared/http/requestLog.js';
@@ -55,14 +56,18 @@ export async function createApp({ env, db, logger }: AppDependencies): Promise<A
     '/graphql',
     express.json({ limit: '20kb' }),
     expressMiddleware(apollo, {
-      context: async ({ req, res }): Promise<RequestContext> => ({
-        db,
-        env,
-        limiters,
-        request: req,
-        response: res,
-        viewerId: await readViewerId(req.headers.authorization, env.JWT_SECRET),
-      }),
+      context: async ({ req, res }): Promise<RequestContext> => {
+        const context: RequestContext = {
+          db,
+          env,
+          limiters,
+          request: req,
+          response: res,
+          viewerId: await readViewerId(req.headers.authorization, env.JWT_SECRET),
+          loaders: createLoaders(db, () => context.viewerId),
+        };
+        return context;
+      },
     }),
   );
   app.use(errorHandler(logger));
