@@ -1,8 +1,9 @@
 import { authResolvers, authTypeDefs } from '../../features/auth/schema.js';
 import { healthResolvers, healthTypeDefs } from '../../features/health/schema.js';
+import { postResolvers, postTypeDefs } from '../../features/posts/schema.js';
 import { userResolvers, userTypeDefs } from '../../features/users/schema.js';
 import { guardResolvers } from './guard.js';
 
-export const typeDefs = [healthTypeDefs, authTypeDefs, userTypeDefs];
+export const typeDefs = [healthTypeDefs, authTypeDefs, userTypeDefs, postTypeDefs];
 
-export const resolvers = guardResolvers([healthResolvers, authResolvers, userResolvers]);
+export const resolvers = guardResolvers([healthResolvers, authResolvers, userResolvers, postResolvers]);

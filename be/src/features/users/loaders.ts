@@ -4,6 +4,17 @@ import { usersCollection } from './model.js';
 import { followingOf } from './service.js';
 
 export function createUserLoaders(db: Db, viewer: () => ObjectId | null) {
+  const byId = new DataLoader(
+    async (ids: readonly ObjectId[]) => {
+      const users = await usersCollection(db)
+        .find({ _id: { $in: [...ids] } })
+        .toArray();
+      const found = new Map(users.map((user) => [user._id.toHexString(), user]));
+      return ids.map((id) => found.get(id.toHexString()) ?? new Error('Missing user.'));
+    },
+    { cacheKeyFn: (id) => id.toHexString() },
+  );
+
   const followerCount = new DataLoader(
     async (ids: readonly ObjectId[]) => {
       const rows = await usersCollection(db)
@@ -23,6 +34,7 @@ export function createUserLoaders(db: Db, viewer: () => ObjectId | null) {
   let viewerFollowing: Promise<Set<string>> | null = null;
 
   return {
+    byId,
     followerCount,
     viewerFollowing() {
       const id = viewer();
@@ -34,6 +46,7 @@ export function createUserLoaders(db: Db, viewer: () => ObjectId | null) {
     forgetFollows() {
       viewerFollowing = null;
       followerCount.clearAll();
+      byId.clearAll();
     },
   };
 }
