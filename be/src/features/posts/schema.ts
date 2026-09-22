@@ -1,6 +1,7 @@
 import type { RequestContext } from '../../shared/graphql/context.js';
 import { requireViewer } from '../../shared/graphql/guard.js';
 import type { PageArgs } from '../../shared/graphql/page.js';
+import { removeCommentsOf } from '../social/comments.js';
 import type { UserDocument } from '../users/model.js';
 import type { PostDocument } from './model.js';
 import { createPost, deletePost, findPost, postsByAuthor } from './service.js';
@@ -47,7 +48,10 @@ export const postResolvers = {
   Mutation: {
     createPost: (_: unknown, args: { body: string }, context: RequestContext) =>
       createPost(context.db, requireViewer(context), args),
-    deletePost: async (_: unknown, { id }: { id: string }, context: RequestContext) =>
-      (await deletePost(context.db, requireViewer(context), id)).toHexString(),
+    deletePost: async (_: unknown, { id }: { id: string }, context: RequestContext) => {
+      const removed = await deletePost(context.db, requireViewer(context), id);
+      await removeCommentsOf(context.db, removed);
+      return removed.toHexString();
+    },
   },
 };
