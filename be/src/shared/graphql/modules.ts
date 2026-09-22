@@ -1,9 +1,10 @@
 import { authResolvers, authTypeDefs } from '../../features/auth/schema.js';
 import { healthResolvers, healthTypeDefs } from '../../features/health/schema.js';
 import { postResolvers, postTypeDefs } from '../../features/posts/schema.js';
+import { socialResolvers, socialTypeDefs } from '../../features/social/schema.js';
 import { userResolvers, userTypeDefs } from '../../features/users/schema.js';
 import { guardResolvers } from './guard.js';
 
-export const typeDefs = [healthTypeDefs, authTypeDefs, userTypeDefs, postTypeDefs];
+export const typeDefs = [healthTypeDefs, authTypeDefs, userTypeDefs, postTypeDefs, socialTypeDefs];
 
-export const resolvers = guardResolvers([healthResolvers, authResolvers, userResolvers, postResolvers]);
+export const resolvers = guardResolvers([healthResolvers, authResolvers, userResolvers, postResolvers, socialResolvers]);
