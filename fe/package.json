@@ -11,7 +11,7 @@
     "lint": "eslint src .storybook",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build --disable-telemetry"
   },
   "packageManager": "npm@11.12.1",
   "dependencies": {
