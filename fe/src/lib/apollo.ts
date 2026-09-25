@@ -3,6 +3,7 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 import { from, mergeMap, throwError } from 'rxjs';
+import { pageField } from './page-field';
 import { endSession, getAccessToken, refreshSession } from './session';
 
 const credentialOperations = new Set(['Login', 'Register', 'Logout']);
@@ -31,6 +32,11 @@ const renew = new ErrorLink(({ error, operation, forward }) => {
 export function createApolloClient() {
   return new ApolloClient({
     link: ApolloLink.from([renew, authorize, new HttpLink({ uri: '/graphql', credentials: 'same-origin' })]),
-    cache: new InMemoryCache(),
+    cache: new InMemoryCache({
+      typePolicies: {
+        Query: { fields: { feed: pageField() } },
+        User: { fields: { posts: pageField() } },
+      },
+    }),
   });
 }
