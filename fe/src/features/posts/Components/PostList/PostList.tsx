@@ -1,6 +1,7 @@
 import { useMutation } from '@apollo/client/react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import { PostActions } from '@/features/social';
 import { readError } from '@/lib/errors';
 import { deletePostDocument } from '../../services/documents';
 import type { Post } from '../../types';
@@ -30,7 +31,14 @@ function PostEntry({ post, own }: { post: Post; own: boolean }) {
       deleting={loading}
       error={error ? readError(error).message : undefined}
       onDelete={() => void remove().catch(() => null)}
-    />
+    >
+      <PostActions
+        postId={post.id}
+        likeCount={post.likeCount}
+        likedByMe={post.likedByMe}
+        commentCount={post.commentCount}
+      />
+    </PostItem>
   );
 }
 
