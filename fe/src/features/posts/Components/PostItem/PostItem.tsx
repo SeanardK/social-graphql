@@ -5,8 +5,10 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { useId, useState, type ReactNode } from 'react';
+import { Link as RouterLink } from 'react-router';
 import { Avatar } from '@/components/Avatar';
 import { relativeTime } from '@/utils/relative-time';
 import type { Post } from '../../types';
@@ -53,7 +55,9 @@ export function PostItem({ post, canDelete, deleting, error, onDelete, children 
       <Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'baseline' }}>
           <Typography component="h2" sx={{ fontSize: 15, fontWeight: 600 }}>
-            {post.author.displayName}
+            <Link component={RouterLink} to={`/people/${post.author.id}`} color="inherit" underline="hover">
+              {post.author.displayName}
+            </Link>
           </Typography>
           <Box component="time" dateTime={post.createdAt} sx={{ ml: 'auto', fontSize: 13, color: 'text.secondary' }}>
             {relativeTime(post.createdAt)}
