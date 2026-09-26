@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { failure, renderApp, session } from '@/test/app';
 
 const signedOut = () => failure('ERR_UNAUTHORIZED');
+const home = {
+  Feed: () => ({ data: { feed: { __typename: 'PostPage', items: [], nextCursor: null } } }),
+  Suggestions: () => ({ data: { suggestedUsers: [] } }),
+};
 
 describe('auth screens', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -14,6 +18,7 @@ describe('auth screens', () => {
     const calls = renderApp('/', {
       Refresh: signedOut,
       Login: () => ({ data: { login: session() } }),
+      ...home,
     });
 
     await screen.findByRole('heading', { name: 'Sign in' });
@@ -61,6 +66,7 @@ describe('auth screens', () => {
     const calls = renderApp('/', {
       Refresh: () => ({ data: { refresh: session() } }),
       Logout: () => ({ data: { logout: true } }),
+      ...home,
     });
 
     await screen.findByRole('heading', { name: 'Home' });

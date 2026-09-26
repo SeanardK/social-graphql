@@ -1,9 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MemoryRouter } from 'react-router';
 import { PostItem } from './PostItem';
 
 const meta = {
   title: 'Posts/PostItem',
   component: PostItem,
+  decorators: [
+    (Story) => (
+      <MemoryRouter>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
   args: {
     post: {
       id: 'demo',

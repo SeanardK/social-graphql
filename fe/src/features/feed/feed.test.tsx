@@ -18,7 +18,11 @@ const page = (items: unknown[], nextCursor: string | null = null) => ({
 });
 
 const start = (handlers: Handlers) =>
-  renderApp('/', { Refresh: () => ({ data: { refresh: session() } }), ...handlers });
+  renderApp('/', {
+    Refresh: () => ({ data: { refresh: session() } }),
+    Suggestions: () => ({ data: { suggestedUsers: [] } }),
+    ...handlers,
+  });
 
 describe('home feed', () => {
   afterEach(() => vi.unstubAllGlobals());
