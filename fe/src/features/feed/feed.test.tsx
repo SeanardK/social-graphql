@@ -8,6 +8,9 @@ const post = (id: string, body: string, authorId = 'u-budi') => ({
   id,
   body,
   createdAt: new Date().toISOString(),
+  likeCount: 0,
+  likedByMe: false,
+  commentCount: 0,
   author: { __typename: 'User', id: authorId, displayName: authorId === 'u-ana' ? 'Demo Ana' : 'Demo Budi' },
 });
 

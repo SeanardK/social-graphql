@@ -6,6 +6,9 @@ export const postFields = gql`
     id
     body
     createdAt
+    likeCount
+    likedByMe
+    commentCount
     author {
       id
       displayName

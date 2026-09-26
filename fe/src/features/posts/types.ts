@@ -3,6 +3,9 @@ export interface Post {
   id: string;
   body: string;
   createdAt: string;
+  likeCount: number;
+  likedByMe: boolean;
+  commentCount: number;
   author: { __typename?: 'User'; id: string; displayName: string };
 }
 

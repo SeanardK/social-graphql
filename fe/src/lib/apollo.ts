@@ -36,6 +36,7 @@ export function createApolloClient() {
       typePolicies: {
         Query: { fields: { feed: pageField() } },
         User: { fields: { posts: pageField() } },
+        Post: { fields: { comments: pageField() } },
       },
     }),
   });
