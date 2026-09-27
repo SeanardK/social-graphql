@@ -13,8 +13,7 @@ export function FollowToggle({ name, following, pending, onToggle }: FollowToggl
       variant="outlined"
       color="inherit"
       size="small"
-      aria-pressed={following}
-      aria-label={`Follow ${name}`}
+      aria-label={`${following ? 'Following' : 'Follow'} ${name}`}
       disabled={pending}
       onClick={onToggle}
     >

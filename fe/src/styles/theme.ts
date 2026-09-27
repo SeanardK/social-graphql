@@ -34,6 +34,7 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { minWidth: 0 } },
+      variants: [{ props: { variant: 'outlined', color: 'inherit' }, style: { borderColor: tokens.field } }],
     },
     MuiCssBaseline: {
       styleOverrides: {
