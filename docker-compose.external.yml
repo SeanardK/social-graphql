@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: ./be
+    environment:
+      MONGO_URL: ${MONGO_URL:?set MONGO_URL}
+      MONGO_DB: ${MONGO_DB:?set MONGO_DB}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-false}
+      RUN_SEED: ${RUN_SEED:-false}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build: ./fe
+    environment:
+      BACKEND_URL: http://backend:4000
+    ports:
+      - "${WEB_PORT:-4300}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
