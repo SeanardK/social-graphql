@@ -39,10 +39,11 @@ describe('profiles and following', () => {
     });
 
     const toggle = await screen.findByRole('button', { name: 'Follow Demo Budi' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveTextContent('Follow');
     await userEvent.click(toggle);
 
-    await vi.waitFor(() => expect(toggle).toHaveAttribute('aria-pressed', 'true'));
+    await vi.waitFor(() => expect(toggle).toHaveAccessibleName('Following Demo Budi'));
+    expect(toggle).toHaveTextContent('Following');
     expect(screen.getByText('follower', { exact: false })).toHaveTextContent('1 follower');
     expect(calls.Follow?.[0]?.variables).toEqual({ userId: 'u-budi' });
     expect(document.title).toBe('Demo Budi - Feed');

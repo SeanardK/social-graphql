@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import type { Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { Brand } from '@/components/Brand';
@@ -17,8 +18,9 @@ interface AppShellProps {
 }
 
 const linkStyle = {
+  '--active-line': (theme: Theme) => theme.palette.primary.main,
   '& a': { color: 'text.secondary', textDecoration: 'none', py: 0.75 },
-  '& a[aria-current="page"]': { color: 'text.primary', fontWeight: 600, boxShadow: 'inset 0 -2px' },
+  '& a[aria-current="page"]': { color: 'text.primary', fontWeight: 600, boxShadow: 'inset 0 -2px var(--active-line)' },
 };
 
 export function AppShell({ items, onSignOut, aside, children }: AppShellProps) {
@@ -81,7 +83,8 @@ export function AppShell({ items, onSignOut, aside, children }: AppShellProps) {
         sx={{
           minWidth: 0,
           minHeight: { md: '100vh' },
-          borderInline: { md: 1 },
+          borderLeft: { md: 1 },
+          borderRight: { md: 1 },
           borderColor: { md: 'divider' },
           pb: { md: 8 },
         }}
